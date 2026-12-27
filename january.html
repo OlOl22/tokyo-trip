@@ -112,7 +112,7 @@ section { padding-block: 88px 24px; scroll-margin-top: 8px; }
   padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
 }
 .tabbar a {
-  flex: 1; text-align: center; text-decoration: none; font-size: .82rem; color: var(--ink-soft);
+  flex: 1 1 auto; white-space: nowrap; text-align: center; text-decoration: none; font-size: .82rem; color: var(--ink-soft);
   padding: 8px 2px; border-radius: 14px; transition: background .2s, color .2s;
 }
 .tabbar a:hover, .tabbar a.on { color: var(--night); background: var(--gold); }
@@ -167,6 +167,21 @@ section { padding-block: 88px 24px; scroll-margin-top: 8px; }
 .dbody .day-detail .dbody { padding: 0 14px 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .chips span { background: var(--night-3); border-radius: 99px; padding: 4px 12px; font-variant-numeric: tabular-nums; }
+
+/* ---------- 지하철: 구간과 오늘의 이동 ---------- */
+.plat { background: var(--gold); color: var(--paper-ink); border-radius: 12px; padding: 1px 10px; font-family: var(--display); font-weight: 400; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.seg h4, .seg li { word-break: keep-all; overflow-wrap: anywhere; }
+.seg + .seg { margin-top: 18px; border-top: 1px solid var(--night-3); }
+.way { margin: 0 6px 0 0; font-family: var(--text); vertical-align: middle; }
+.way.back { background: var(--sky); color: var(--paper-ink); }
+#subway [hidden] { display: none; }
+.seg .btns { margin-top: 12px; }
+button.btn { border: 0; cursor: pointer; justify-content: center; min-height: 48px; }
+button.btn:disabled { opacity: .4; cursor: default; }
+.nav-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.nav-days .btn { padding: 12px 4px; font-size: 1.05rem; }
+.nav-days .btn[aria-pressed="true"], .nav-days .btn[aria-pressed="true"]:hover { background: var(--gold); color: var(--paper-ink); }
+.nav-step { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 
 /* ---------- 섹션 접기 ---------- */
 section.fold { padding-block: 10px; scroll-margin-top: 16px; }
@@ -363,6 +378,7 @@ footer ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 
 <nav class="tabbar" aria-label="섹션 이동">
   <a href="#plan">일정</a>
   <a href="#stay">숙소</a>
+  <a href="#subway">지하철</a>
   <a href="#park">디즈니</a>
   <a href="#places">가볼 곳</a>
   <a href="#todo">남은 준비</a>
@@ -497,6 +513,7 @@ footer ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 
           </ul>
           <p class="note">숙소: 스마일 호텔 도쿄 니혼바시</p>
           <p class="note">3일차 이동비: 1인 431엔, 2인 862엔</p>
+          <a class="tag" href="#subway-3">지하철 타는 법 보기</a>
         </div>
       </details>
 
@@ -543,6 +560,7 @@ footer ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 
           <p class="note">숙소: 스마일 호텔 도쿄 니혼바시</p>
           <p class="note">4일차 이동비: 1인 1,050엔, 2인 2,100엔. 클리닉은 걸어서 다녀와요. <a class="src" href="https://transit.yahoo.co.jp/" target="_blank" rel="noopener">출처: Yahoo 환승 안내 (2026년 12월 27일 조회)</a></p>
           <a class="tag" href="#skytree">전망대 요금과 예약은 가볼 곳에</a>
+          <a class="tag" href="#subway-4">지하철 타는 법 보기</a>
         </div>
       </details>
 
@@ -596,6 +614,7 @@ footer ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 
           </ul>
           <p class="note">숙소: 스마일 호텔 도쿄 니혼바시</p>
           <p class="note">5일차 이동비: 1인 1,277엔, 2인 2,554엔 <a class="src" href="https://transit.yahoo.co.jp/" target="_blank" rel="noopener">출처: Yahoo 환승 안내 (2026년 12월 27일 조회)</a></p>
+          <a class="tag" href="#subway-5">지하철 타는 법 보기</a>
         </div>
       </details>
 
@@ -699,6 +718,7 @@ footer ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 
 
           <p class="note">6일차 이동비: 1인 1,414엔, 2인 2,828엔</p>
           <a class="tag" href="#airport">공항 가는 방법 보기</a>
+          <a class="tag" href="#subway-6">지하철 타는 법 보기</a>
         </div>
       </details>
     </div>
@@ -758,6 +778,310 @@ footer ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 
         <p>요금 등급과 수하물 <span class="check">확인 필요</span></p>
       </article>
     </div>
+    </details>
+  </section>
+
+  <!-- ========== 지하철 타는 법 ========== -->
+  <section id="subway" class="wrap fold">
+    <details class="sec">
+      <summary><span><h2>지하철 타는 법</h2><span class="sum">길 안내 · 충전할 수 있는 곳 · 날짜별 승강장과 갈아타기</span></span></summary>
+    <div class="details">
+      <!-- 구간 내용은 아래 날짜별 카드(.seg)에 한 번만 적는다. 이 카드는 스크립트가 그 내용을 복사해 보여 준다. -->
+      <details class="panel day-detail magic" id="nav" open hidden>
+        <summary><span>오늘의 이동<small>날짜를 고르고 구간을 한 장씩 넘겨요</small></span></summary>
+        <div class="dbody">
+          <div class="nav-days" role="group" aria-label="날짜 고르기">
+            <button class="btn line" type="button" data-day="3" aria-pressed="false">3일차</button>
+            <button class="btn line" type="button" data-day="4" aria-pressed="false">4일차</button>
+            <button class="btn line" type="button" data-day="5" aria-pressed="false">5일차</button>
+            <button class="btn line" type="button" data-day="6" aria-pressed="false">6일차</button>
+          </div>
+          <p class="progress" id="navCount" aria-live="polite"></p>
+          <div class="seg" id="navSeg"></div>
+          <div class="nav-step">
+            <button class="btn line" type="button" id="navPrev">← 이전</button>
+            <button class="btn line" type="button" id="navNext">다음 →</button>
+          </div>
+          <div class="btns">
+            <button class="btn line" type="button" id="navBack">오는 길 보기</button>
+            <p id="navBag" hidden>먼저 1955 호텔에서 짐을 찾아요.</p>
+            <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;destination=%EC%8A%A4%EB%A7%88%EC%9D%BC%20%ED%98%B8%ED%85%94%20%EB%8F%84%EC%BF%84%20%EB%8B%88%ED%98%BC%EB%B0%94%EC%8B%9C%20%EB%8F%84%EC%BF%84%EB%8F%84%20%EC%A3%BC%EC%98%A4%EA%B5%AC%20%EB%8B%88%ED%98%BC%EB%B0%94%EC%8B%9C%EC%B9%B4%EC%95%BC%EB%B0%94%EC%B4%88%202-13-5&amp;travelmode=transit" target="_blank" rel="noopener">호텔로 돌아가기 <small>구글 지도 ↗</small></a>
+          </div>
+          <p class="note">구글 지도는 여기 적힌 것과 다른 노선을 추천할 수 있어요. 마지막에 본 구간은 이 휴대폰에 저장돼요.</p>
+        </div>
+      </details>
+
+      <details class="panel day-detail">
+        <summary><span>타는 법<small>개찰구 · 승강장 번호와 방면 · 갈아타기</small></span></summary>
+        <div class="dbody">
+          <ol>
+            <li>노선 색과 역 번호(예: 가야바초 H13, T11)를 먼저 찾아요.</li>
+            <li>개찰구의 IC 표시에 카드를 대고 들어가요.</li>
+            <li>승강장 번호와 「○○方面」(방면)을 확인해요. 그 방향에 있는 주요 역 이름이 적혀 있어요.</li>
+            <li>내리는 사람이 먼저 내린 뒤 타요. 문 위 화면에서 다음 역을 확인해요.</li>
+            <li>갈아탈 때는 파란색 표지, 나갈 때는 노란색 표지를 따라가요.</li>
+            <li>나갈 때도 카드를 대요. 잔액이 모자라면 「충전할 수 있는 곳」을 봐요.</li>
+            <li>오테마치역과 닌교초역은 개찰구를 나갔다가 다시 들어가 갈아탈 수 있어요. 60분 안에 갈아타야 요금이 이어져요.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="panel day-detail">
+        <summary><span>충전할 수 있는 곳<small>역 발매기 · 정산기 · 세븐은행 ATM</small></span></summary>
+        <div class="dbody">
+          <ul>
+            <li>역 개찰구 옆 승차권 발매기 (Welcome Suica 표시가 있는 기계)</li>
+            <li>개찰구 안쪽 정산기(精算機)</li>
+            <li>세븐일레븐 안의 세븐은행 ATM</li>
+            <li>나리타공항 1터미널역 (6일차 출발)</li>
+            <li>신우라야스역 (3일차 밤, 전철을 처음 타는 역)</li>
+            <li>가야바초역 (호텔 앞, 4·5일차 아침에 타는 역)</li>
+            <li>호텔 근처 세븐일레븐 위치 <span class="check">확인 필요</span></li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="panel day-detail" id="subway-3">
+        <summary><span><small>3일차 밤 · 1월 31일(일) · 2구간</small>디즈니 → 스마일 호텔</span></summary>
+        <div class="dbody">
+          <p class="note">구글 지도는 여기 적힌 것과 다른 노선을 추천할 수 있어요.</p>
+          <div class="seg" data-way="back">
+            <h4><span class="tag way back">오는 길</span> 1) 신우라야스(新浦安) → 핫초보리(八丁堀)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>신우라야스(新浦安) · JR 게이요선</li>
+              <li><span class="t">승강장</span><b class="plat">3번 또는 4번 · 도쿄(東京) 방면</b></li>
+              <li><span class="t">정거장</span>각역정차 기준 6정거장</li>
+              <li><span class="t">내리는 역</span>핫초보리(八丁堀)</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%96%B0%E6%B5%A6%E5%AE%89%E9%A7%85%20%E5%8D%83%E8%91%89%E7%9C%8C&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%96%B0%E6%B5%A6%E5%AE%89%E9%A7%85%20%E5%8D%83%E8%91%89%E7%9C%8C&amp;destination=JR%20%E5%85%AB%E4%B8%81%E5%A0%80%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="back">
+            <h4><span class="tag way back">오는 길</span> 2) 핫초보리(八丁堀) → 가야바초(茅場町)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>핫초보리(八丁堀) · 히비야선. JR 개찰구를 나와 「日比谷線」 표지를 따라가 도쿄메트로 개찰구로 다시 들어가요.</li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 기타센주(北千住) 방면</b></li>
+              <li><span class="t">정거장</span>1정거장</li>
+              <li><span class="t">내리는 역</span>가야바초(茅場町) · 1번 또는 5번 출구에서 호텔까지 약 1분. 내리는 승강장은 5번 출구 쪽이에요. <span class="check">지상 엘리베이터 경로 확인 필요</span></li>
+              <li><span class="t">짐</span>JR 쪽에서 히비야선 승강장까지는 계단이에요. 캐리어가 무거우면 핫초보리역에서 택시를 타요.</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=JR%20%E5%85%AB%E4%B8%81%E5%A0%80%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=JR%20%E5%85%AB%E4%B8%81%E5%A0%80%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E4%B8%AD%E5%A4%AE%E5%8C%BA&amp;destination=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel day-detail" id="subway-4">
+        <summary><span><small>4일차 · 2월 1일(월) · 5구간</small>니혼바시 · 아키하바라 · 긴시초 · 스카이트리</span></summary>
+        <div class="dbody">
+          <p class="note">구글 지도는 여기 적힌 것과 다른 노선을 추천할 수 있어요.</p>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 1) 가야바초(茅場町) → 니혼바시(日本橋)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>가야바초(茅場町) · 도자이선</li>
+              <li><span class="t">승강장</span><b class="plat">4번 · 나카노(中野) 방면</b></li>
+              <li><span class="t">정거장</span>1정거장</li>
+              <li><span class="t">내리는 역</span>니혼바시(日本橋) · 다카시마야는 B2 출구 쪽</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E6%97%A5%E6%9C%AC%E6%A9%8B%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 2) 미츠코시마에(三越前) → 스에히로초(末広町)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>미츠코시마에(三越前) · 긴자선</li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 아사쿠사(浅草) 방면</b></li>
+              <li><span class="t">정거장</span>2정거장</li>
+              <li><span class="t">내리는 역</span>스에히로초(末広町)</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E4%B8%89%E8%B6%8A%E5%89%8D%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E4%B8%89%E8%B6%8A%E5%89%8D%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E6%9C%AB%E5%BA%83%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 3) JR 아키하바라(秋葉原) → 긴시초(錦糸町)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>JR 아키하바라(秋葉原) · 주오·소부선 각역정차</li>
+              <li><span class="t">승강장</span><b class="plat">6번 · 후나바시·지바(船橋・千葉) 방면</b> 5번은 신주쿠 방면이라 반대예요.</li>
+              <li><span class="t">정거장</span>3정거장</li>
+              <li><span class="t">내리는 역</span>긴시초(錦糸町) · 아카짱혼포는 북쪽 출구(北口)</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E7%A7%8B%E8%91%89%E5%8E%9F%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E7%A7%8B%E8%91%89%E5%8E%9F%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E9%8C%A6%E7%B3%B8%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 4) 긴시초(錦糸町) → 오시아게(押上)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>긴시초(錦糸町) · 한조몬선. JR 쪽에서는 지하철 1번 출입구로 들어가요.</li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 오시아게(押上) 방면</b></li>
+              <li><span class="t">정거장</span>1정거장</li>
+              <li><span class="t">내리는 역</span>오시아게(押上) · B3 출구가 스카이트리타운 쪽</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E9%8C%A6%E7%B3%B8%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E9%8C%A6%E7%B3%B8%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E6%8A%BC%E4%B8%8A%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="back">
+            <h4><span class="tag way back">오는 길</span> 5) 오시아게(押上) → 닌교초(人形町) → 가야바초(茅場町)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>오시아게(押上) · 도에이 아사쿠사선</li>
+              <li><span class="t">승강장</span><b class="plat">1~3번 · 니시마고메(西馬込) 방면</b> 먼저 출발하는 승강장은 전광판에서 확인해요.</li>
+              <li><span class="t">정거장</span>닌교초(人形町)까지 6정거장. 하네다공항행처럼 행선지가 달라도 닌교초에 서요. 단, 에어포트 쾌특(エアポート快特)은 타지 않아요.</li>
+              <li><span class="t">갈아타기</span>닌교초에서 「日比谷線」 표지를 따라 히비야선 <b class="plat">1번 · 나카메구로(中目黒) 방면</b> · 1정거장</li>
+              <li><span class="t">내리는 역</span>가야바초(茅場町) · 1번 또는 5번 출구 → 호텔까지 걸어서 약 1분</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8A%BC%E4%B8%8A%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%8A%BC%E4%B8%8A%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel day-detail" id="subway-5">
+        <summary><span><small>5일차 · 2월 2일(화) · 7구간</small>아카사카 · 시부야 · 롯폰기 · 도쿄역</span></summary>
+        <div class="dbody">
+          <p class="note">구글 지도는 여기 적힌 것과 다른 노선을 추천할 수 있어요.</p>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 1) 가야바초(茅場町) → 히비야(日比谷) → 아카사카(赤坂)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>가야바초(茅場町) · 히비야선. 1번 출구 쪽으로 들어가면 가까워요.</li>
+              <li><span class="t">승강장</span><b class="plat">1번 · 나카메구로(中目黒) 방면</b></li>
+              <li><span class="t">정거장</span>히비야(日比谷)까지 5정거장</li>
+              <li><span class="t">갈아타기</span>히비야에서 지요다선 <b class="plat">3번 · 요요기우에하라(代々木上原) 방면</b> · 3정거장</li>
+              <li><span class="t">내리는 역</span>아카사카(赤坂) · 아카사카 Biz 타워는 1·3a·3b 출구와 바로 이어져요.</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E8%B5%A4%E5%9D%82%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 2) 아카사카(赤坂) → 오모테산도(表参道)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>아카사카(赤坂) · 지요다선</li>
+              <li><span class="t">승강장</span><b class="plat">1번 · 요요기우에하라(代々木上原) 방면</b></li>
+              <li><span class="t">정거장</span>2정거장</li>
+              <li><span class="t">내리는 역</span>오모테산도(表参道)</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E8%B5%A4%E5%9D%82%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E8%B5%A4%E5%9D%82%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E8%A1%A8%E5%8F%82%E9%81%93%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 3) 메이지진구마에(明治神宮前) → 시부야(渋谷)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>메이지진구마에(明治神宮前) · 후쿠토신선. 7번 출구 쪽 개찰구가 가까워요.</li>
+              <li><span class="t">승강장</span><b class="plat">3번 · 시부야(渋谷) 방면</b></li>
+              <li><span class="t">정거장</span>1정거장</li>
+              <li><span class="t">내리는 역</span>시부야(渋谷) <span class="check">스크램블 스퀘어로 나가는 출구 번호 확인 필요</span></li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%E5%89%8D%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%98%8E%E6%B2%BB%E7%A5%9E%E5%AE%AE%E5%89%8D%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E6%B8%8B%E8%B0%B7%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 4) 시부야(渋谷) → 나카메구로(中目黒) → 롯폰기(六本木)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>시부야(渋谷) · 도큐 도요코선</li>
+              <li><span class="t">승강장</span><b class="plat">3번 또는 4번 · 요코하마(横浜) 방면</b></li>
+              <li><span class="t">정거장</span>나카메구로(中目黒)까지 각역정차 기준 2정거장</li>
+              <li><span class="t">갈아타기</span>나카메구로에서 1번에 내려 3번 승강장으로 옮겨요. 2번은 내리는 전용이라 타지 않아요. 히비야선 <b class="plat">3번 · 기타센주(北千住) 방면</b> · 3정거장</li>
+              <li><span class="t">내리는 역</span>롯폰기(六本木) · 롯폰기 힐스는 1c 출구 쪽, 도쿄 미드타운은 8번 출구 방향</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%B8%8B%E8%B0%B7%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%B8%8B%E8%B0%B7%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%8B%E8%B0%B7%E5%8C%BA&amp;destination=%E5%85%AD%E6%9C%AC%E6%9C%A8%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 5) 롯폰기(六本木) → 가미야초(神谷町)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>롯폰기(六本木) · 히비야선</li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 기타센주(北千住) 방면</b></li>
+              <li><span class="t">정거장</span>1정거장</li>
+              <li><span class="t">내리는 역</span>가미야초(神谷町) · 도쿄타워는 1번 출구에서 걸어서 약 7분</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E5%85%AD%E6%9C%AC%E6%9C%A8%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E5%85%AD%E6%9C%AC%E6%9C%A8%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E7%A5%9E%E8%B0%B7%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="go">
+            <h4><span class="tag way">가는 길</span> 6) 가미야초(神谷町) → 가스미가세키(霞ケ関) → 도쿄(東京)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>가미야초(神谷町) · 히비야선</li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 기타센주(北千住) 방면</b></li>
+              <li><span class="t">정거장</span>가스미가세키(霞ケ関)까지 2정거장</li>
+              <li><span class="t">갈아타기</span>가스미가세키에서 마루노우치선 <b class="plat">2번 · 이케부쿠로(池袋) 방면</b> · 2정거장</li>
+              <li><span class="t">내리는 역</span>도쿄(東京)</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E7%A5%9E%E8%B0%B7%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E7%A5%9E%E8%B0%B7%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+          <div class="seg" data-way="back">
+            <h4><span class="tag way back">오는 길</span> 7) 도쿄(東京) → 오테마치(大手町) → 가야바초(茅場町)</h4>
+            <ul class="route">
+              <li><span class="t">타는 역</span>도쿄(東京) · 마루노우치선</li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 이케부쿠로(池袋) 방면</b></li>
+              <li><span class="t">정거장</span>오테마치(大手町)까지 1정거장</li>
+              <li><span class="t">갈아타기</span>오테마치에서 도자이선 <b class="plat">3번 · 니시후나바시(西船橋) 방면</b> · 2정거장. 갈아타는 길에 개찰구가 나오면 카드를 대고 지나가요.</li>
+              <li><span class="t">내리는 역</span>가야바초(茅場町) · 1번 또는 5번 출구 → 호텔까지 걸어서 약 1분</li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%9D%B1%E4%BA%AC%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E8%8C%85%E5%A0%B4%E7%94%BA%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="panel day-detail" id="subway-6">
+        <summary><span><small>6일차 · 2월 3일(수) · 1구간</small>니혼바시역 → 나리타공항</span></summary>
+        <div class="dbody">
+          <p class="note">구글 지도는 여기 적힌 것과 다른 노선을 추천할 수 있어요.</p>
+          <div class="seg" data-way="airport">
+            <h4><span class="tag way">공항 가는 길</span> 1) 니혼바시(日本橋) → 나리타공항(成田空港)</h4>
+            <ul class="route">
+              <li><span class="t">걷기</span>호텔에서 니혼바시역까지 걸어서 약 9분</li>
+              <li><span class="t">타는 역</span>니혼바시(日本橋) · 도에이 아사쿠사선. 2번 승강장 개찰구는 D3·D4 출구 쪽, 엘리베이터는 D3 쪽이에요. <span class="check">현장 표지 확인 필요</span></li>
+              <li><span class="t">승강장</span><b class="plat">2번 · 오시아게(押上) 방면</b></li>
+              <li><span class="t">열차</span><b class="plat">13:35 에어포트 쾌특(エアポート快特) 成田空港行</b> 2026년 11월 24일 개정 평일 시간표 기준 <a class="src" href="https://www.kotsu.metro.tokyo.jp/subway/timetable/asakusa/A13ND.html" target="_blank" rel="noopener">출처: 도에이 공식 (2026년 12월 27일 조회)</a></li>
+              <li><span class="t">주의</span>13:25와 13:45 쾌속(快速)도 成田空港行이지만 다른 열차예요. 전광판에서 13:35와 「エアポート快特」를 둘 다 확인해요.</li>
+              <li><span class="t">정거장</span>종점까지 타요</li>
+              <li><span class="t">내리는 역</span>종점 나리타공항(成田空港). 그 전 空港第2ビル은 2터미널이라 내리지 않아요.</li>
+              <li><span class="t">전날</span><span class="check">전날 운행 정보 확인 필요</span></li>
+            </ul>
+            <div class="btns">
+              <a class="btn line" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%97%A5%E6%9C%AC%E6%A9%8B%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;travelmode=walking" target="_blank" rel="noopener">타는 역까지 걷기 <small>구글 지도 ↗</small></a>
+              <a class="btn gold" href="https://www.google.com/maps/dir/?api=1&amp;origin=%E6%97%A5%E6%9C%AC%E6%A9%8B%E9%A7%85%20%E6%9D%B1%E4%BA%AC%E9%83%BD&amp;destination=%E6%88%90%E7%94%B0%E7%A9%BA%E6%B8%AF%20%E7%AC%AC1%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E9%A7%85&amp;travelmode=transit" target="_blank" rel="noopener">전철 길찾기 <small>구글 지도 ↗</small></a>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+    <p class="note" style="margin-top:14px">승강장 번호는 2026년 12월 27일에 확인한 역 도면 기준이에요. 공사로 바뀔 수 있어 현장 표지를 먼저 따라가요. 정거장 수는 타기 전에 지도 앱으로 확인해요.</p>
+    <p class="note" style="margin-top:8px">출처:
+      <a class="src" href="https://www.tokyometro.jp/" target="_blank" rel="noopener">도쿄메트로</a> ·
+      <a class="src" href="https://www.kotsu.metro.tokyo.jp/subway/timetable/asakusa/A13ND.html" target="_blank" rel="noopener">도에이 니혼바시역 시간표</a> ·
+      <a class="src" href="https://www.jreast.co.jp/estation/stations/41.html" target="_blank" rel="noopener">JR 아키하바라역</a> ·
+      <a class="src" href="https://www.jreast.co.jp/estation/stations/856.html" target="_blank" rel="noopener">JR 신우라야스역</a> ·
+      <a class="src" href="https://www.jreast.co.jp/en/multi/welcomesuica/purchase.html" target="_blank" rel="noopener">Welcome Suica</a>
+    </p>
     </details>
   </section>
 
@@ -1379,6 +1703,56 @@ todoList.addEventListener('change', e => {
   const s = {}; todoBoxes.forEach(b => { if (b.checked) s[b.id] = 1; });
   try { localStorage.setItem(TODO_KEY, JSON.stringify(s)); } catch (e) {}
 });
+
+// ----- 오늘의 이동: 날짜별 카드의 구간(.seg)을 한 장씩 보여 준다 -----
+// 구간 내용은 날짜별 카드에만 적혀 있고, 여기서는 그 내용을 복사해 보여 주기만 한다.
+function jpDate(now) { // 기기 시간대와 상관없이 일본 날짜 'YYYY-MM-DD'
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+}
+console.assert(jpDate(new Date('2027-01-31T14:59:00Z')) === '2027-01-31', 'jpDate before midnight');
+console.assert(jpDate(new Date('2027-01-31T15:00:00Z')) === '2027-02-01', 'jpDate after midnight');
+(function () {
+  const nav = document.getElementById('nav');
+  const NAV_KEY = 'tokyo-subway-nav-jan-v1'; // 준비물·남은 준비와 다른 저장 키
+  const DAY_OF = { '2027-01-31': '3', '2027-02-01': '4', '2027-02-02': '5', '2027-02-03': '6' };
+  const segs = {};
+  for (const d of ['3', '4', '5', '6']) segs[d] = [...document.querySelectorAll('#subway-' + d + ' .seg')];
+  if (!nav || Object.values(segs).some(l => !l.length)) return;
+  let pos = {};
+  try { pos = JSON.parse(localStorage.getItem(NAV_KEY)) || {}; } catch (e) {}
+  let day = '3';
+  try { day = DAY_OF[jpDate(new Date())] || '3'; } catch (e) {}
+  const dayBtns = [...nav.querySelectorAll('[data-day]')];
+  const prev = document.getElementById('navPrev');
+  const next = document.getElementById('navNext');
+  const back = document.getElementById('navBack');
+  const firstOf = (d, way) => segs[d].findIndex(el => el.dataset.way === way); // 없으면 -1
+  function show() {
+    const list = segs[day];
+    const i = Math.min(Math.max(parseInt(pos[day], 10) || 0, 0), list.length - 1);
+    pos[day] = i;
+    document.getElementById('navSeg').innerHTML = list[i].innerHTML;
+    document.getElementById('navCount').textContent = day + '일차 · ' + (i + 1) + '/' + list.length;
+    prev.disabled = i === 0;
+    next.disabled = i === list.length - 1;
+    // 가는 길과 오는 길이 둘 다 있는 날(4·5일차)에만 보이고, 지금 보는 구간의 반대 방향으로 간다
+    back.hidden = firstOf(day, 'go') < 0 || firstOf(day, 'back') < 0;
+    back.dataset.to = list[i].dataset.way === 'back' ? 'go' : 'back';
+    back.textContent = back.dataset.to === 'back' ? '오는 길 보기' : '가는 길 보기';
+    document.getElementById('navBag').hidden = day !== '3';
+    dayBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.day === day));
+    try { localStorage.setItem(NAV_KEY, JSON.stringify(pos)); } catch (e) {}
+  }
+  dayBtns.forEach(b => b.addEventListener('click', () => { day = b.dataset.day; show(); }));
+  prev.addEventListener('click', () => { pos[day]--; show(); });
+  next.addEventListener('click', () => { pos[day]++; show(); });
+  back.addEventListener('click', () => {
+    pos[day] = firstOf(day, back.dataset.to); show();
+    document.getElementById('navCount').scrollIntoView({ block: 'nearest' });
+  });
+  nav.hidden = false;
+  show();
+})();
 
 // ----- 스크롤하면 살짝 떠오르기 -----
 // 숨기는 'js' 클래스는 다시 보여줄 준비가 끝난 뒤에만 붙인다.
